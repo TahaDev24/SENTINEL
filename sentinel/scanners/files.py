@@ -76,9 +76,7 @@ def scan_directory(
     ):
         current_path = Path(current)
         directories[:] = sorted(
-            name
-            for name in directories
-            if not (current_path / name).is_symlink()
+            name for name in directories if not (current_path / name).is_symlink()
         )
 
         for filename in sorted(filenames):
