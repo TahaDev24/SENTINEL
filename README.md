@@ -179,12 +179,12 @@ Install the development dependencies:
 python -m pip install -e ".[dev]"
 ```
 
-Run the test suite and quality checks:
+Before committing Python changes, run the formatter, lint checks, and tests:
 
 ```bash
-pytest
+ruff format .
 ruff check .
-ruff format --check .
+pytest
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and pull-request expectations.

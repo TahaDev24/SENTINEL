@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from rich.console import Console
 from rich.table import Table
@@ -128,9 +128,9 @@ def _scan_command(args: argparse.Namespace) -> int:
 
 
 def _password_command() -> int:
-    password = getpass.getpass("Password (hidden; evaluated locally): ")
-    assessment = assess_password(password)
-    password = ""
+    assessment = assess_password(
+        getpass.getpass("Password (hidden; evaluated locally): ")
+    )
     console.print(f"Assessment: [bold]{assessment.label}[/bold] ({assessment.score}/7)")
     for suggestion in assessment.suggestions:
         console.print(f"  • {suggestion}")

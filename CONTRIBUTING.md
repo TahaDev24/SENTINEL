@@ -20,10 +20,12 @@ python -m pip install -e ".[dev]"
 
 ## Before opening a pull request
 
+Format changed Python files, then run the checks:
+
 ```bash
-pytest
+ruff format .
 ruff check .
-ruff format --check .
+pytest
 ```
 
 ## Guidelines
