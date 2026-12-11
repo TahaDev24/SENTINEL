@@ -36,6 +36,8 @@ def _build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--format", choices=("text", "json", "html"), default="text")
     scan.add_argument("--output", type=Path, help="write the selected report to this path")
     scan.add_argument("--max-files", type=int, default=None, help="maximum number of files")
+    scan.add_argument("--include", action="append", default=[], metavar="GLOB", help="only inspect paths matching this glob (repeatable)")
+    scan.add_argument("--exclude", action="append", default=[], metavar="GLOB", help="skip paths matching this glob (repeatable)")
     scan.add_argument(
         "--max-file-size-mb",
         type=int,
@@ -77,6 +79,8 @@ def _scan_command(args: argparse.Namespace) -> int:
         args.path,
         max_files=args.max_files,
         max_file_size_mb=args.max_file_size_mb,
+        include=tuple(args.include),
+        exclude=tuple(args.exclude),
     )
 
     if args.format == "json":

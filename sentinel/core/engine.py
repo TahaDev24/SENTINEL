@@ -17,6 +17,8 @@ class SentinelEngine:
         *,
         max_files: int | None = None,
         max_file_size_mb: int = 100,
+        include: tuple[str, ...] = (),
+        exclude: tuple[str, ...] = (),
     ) -> ScanResult:
         """Inspect a directory and return a normalized result."""
         if max_file_size_mb < 1:
@@ -25,4 +27,6 @@ class SentinelEngine:
             root,
             max_files=max_files,
             max_file_size_bytes=max_file_size_mb * 1024 * 1024,
+            include=include,
+            exclude=exclude,
         )

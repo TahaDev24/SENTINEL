@@ -64,3 +64,14 @@ def test_scan_validates_limits(tmp_path: Path) -> None:
         scan_directory(tmp_path, max_files=0)
     with pytest.raises(ValueError):
         scan_directory(tmp_path, max_file_size_bytes=0)
+
+
+def test_scan_supports_include_and_exclude_globs(tmp_path: Path) -> None:
+    (tmp_path / "keep.py").write_text("print('ok')", encoding="utf-8")
+    (tmp_path / "skip.py").write_text("print('skip')", encoding="utf-8")
+    (tmp_path / "notes.txt").write_text("notes", encoding="utf-8")
+
+    result = scan_directory(tmp_path, include=("*.py",), exclude=("skip.py",))
+
+    assert [item.path for item in result.findings] == ["keep.py"]
+    assert result.files_scanned == 1

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import os
 import stat
@@ -45,6 +46,8 @@ def scan_directory(
     *,
     max_files: int | None = None,
     max_file_size_bytes: int = 100 * 1024 * 1024,
+    include: tuple[str, ...] = (),
+    exclude: tuple[str, ...] = (),
 ) -> ScanResult:
     """Inventory regular files beneath root without following directory symlinks.
 
@@ -81,12 +84,16 @@ def scan_directory(
 
         for filename in sorted(filenames):
             path = current_path / filename
+            relative_path = path.relative_to(base).as_posix()
+            if include and not any(fnmatch.fnmatchcase(relative_path, pattern) for pattern in include):
+                continue
+            if any(fnmatch.fnmatchcase(relative_path, pattern) for pattern in exclude):
+                continue
             try:
                 if path.is_symlink():
                     continue
 
                 digest, metadata = _hash_open_file(path)
-                relative_path = path.relative_to(base).as_posix()
                 flags: list[str] = []
 
                 if path.suffix.lower() in _REVIEW_EXTENSIONS:
