@@ -85,7 +85,9 @@ def scan_directory(
         for filename in sorted(filenames):
             path = current_path / filename
             relative_path = path.relative_to(base).as_posix()
-            if include and not any(fnmatch.fnmatchcase(relative_path, pattern) for pattern in include):
+            if include and not any(
+                fnmatch.fnmatchcase(relative_path, pattern) for pattern in include
+            ):
                 continue
             if any(fnmatch.fnmatchcase(relative_path, pattern) for pattern in exclude):
                 continue
