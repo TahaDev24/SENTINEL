@@ -14,7 +14,7 @@ from rich.table import Table
 from sentinel import __version__
 from sentinel.core.engine import SentinelEngine
 from sentinel.monitoring.system import get_system_snapshot
-from sentinel.reports.exporters import export_html, export_json
+from sentinel.reports.exporters import export_csv, export_html, export_json
 from sentinel.scanners.passwords import assess_password
 from sentinel.utils.formatting import format_bytes
 
@@ -33,7 +33,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     scan = commands.add_parser("scan", help="inspect files under a directory (read-only)")
     scan.add_argument("path", type=Path, help="directory to inspect")
-    scan.add_argument("--format", choices=("text", "json", "html"), default="text")
+    scan.add_argument("--format", choices=("text", "json", "html", "csv"), default="text")
     scan.add_argument("--output", type=Path, help="write the selected report to this path")
     scan.add_argument("--max-files", type=int, default=None, help="maximum number of files")
     scan.add_argument(
@@ -109,6 +109,11 @@ def _scan_command(args: argparse.Namespace) -> int:
             raise ValueError("--output is required when --format html")
         output = export_html(result, args.output)
         console.print(f"[green]HTML report saved:[/green] {output}")
+    elif args.format == "csv":
+        if not args.output:
+            raise ValueError("--output is required when --format csv")
+        output = export_csv(result, args.output)
+        console.print(f"[green]CSV report saved:[/green] {output}")
     else:
         table = Table(title="SENTINEL · Directory review", border_style="cyan")
         table.add_column("Relative path")
