@@ -1,7 +1,8 @@
-"""JSON and self-contained HTML report exporters."""
+"""JSON, CSV, and self-contained HTML report exporters."""
 
 from __future__ import annotations
 
+import csv
 import html
 import json
 from pathlib import Path
@@ -26,6 +27,29 @@ def export_json(result: ScanResult, destination: str | Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(scan_to_dict(result), indent=2, ensure_ascii=False)
     path.write_text(payload + "\n", encoding="utf-8")
+    return path
+
+
+def export_csv(result: ScanResult, destination: str | Path) -> Path:
+    """Write a spreadsheet-friendly inventory with one row per scanned file."""
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=("path", "size_bytes", "sha256", "flags", "modified_at"),
+        )
+        writer.writeheader()
+        for finding in result.findings:
+            writer.writerow(
+                {
+                    "path": finding.path,
+                    "size_bytes": finding.size_bytes,
+                    "sha256": finding.sha256,
+                    "flags": ";".join(finding.flags),
+                    "modified_at": finding.modified_at or "",
+                }
+            )
     return path
 
 
