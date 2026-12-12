@@ -20,6 +20,7 @@ from sentinel.scanners.passwords import assess_password
 from sentinel.utils.formatting import format_bytes
 
 console = Console()
+error_console = Console(stderr=True)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -176,7 +177,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "password-check":
             return _password_command()
     except (OSError, ValueError, EOFError) as exc:
-        console.print(f"[red]Error:[/red] {exc}", file=sys.stderr)
+        error_console.print(f"[red]Error:[/red] {exc}")
         return 1
 
     return 0
