@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -175,7 +176,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "password-check":
             return _password_command()
     except (OSError, ValueError, EOFError) as exc:
-        console.print(f"[red]Error:[/red] {exc}", stderr=True)
+        console.print(f"[red]Error:[/red] {exc}", file=sys.stderr)
         return 1
 
     return 0
